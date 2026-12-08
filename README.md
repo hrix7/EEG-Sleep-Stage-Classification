@@ -21,3 +21,5 @@ Daily GitHub Actions use read-only permissions and pinned actions to test and ve
 ## Next steps
 
 See DEVELOPMENT_BACKLOG.md. Real-data adapters, CNN/Transformer training, uncertainty and clinically meaningful evaluation require a verified release and suitable resources. No clinical use or diagnostic validity.
+
+Artifact floating-point values are serialized to 12 decimal places to avoid irrelevant platform-libm last-bit differences in DFT/normalization output. Model fitting, predictions and independent numerical tests retain full floating-point calculations; no scientific threshold or test tolerance was relaxed. Verification still requires exact artifact bytes at this documented display precision.

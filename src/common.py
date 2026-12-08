@@ -2,7 +2,15 @@
 import hashlib,json,math
 from pathlib import Path
 
-def canonical(value):return (json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
+def stable(value):
+ """Artifact display precision only; model calculations retain full float precision."""
+ if isinstance(value,float):
+  if not math.isfinite(value):raise ValueError('Nonfinite output')
+  return round(value,12)
+ if isinstance(value,dict):return {k:stable(v) for k,v in value.items()}
+ if isinstance(value,list):return [stable(v) for v in value]
+ return value
+def canonical(value):value=stable(value);return (json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
 def digest(value):return hashlib.sha256(canonical(value)).hexdigest()
 def audit(records):
  if not records:raise ValueError('Empty manifest')
