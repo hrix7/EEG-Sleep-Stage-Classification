@@ -4,3 +4,6 @@
 Implemented the original CPU-only synthetic starter and evidence gates. Tests and deterministic artifact verification must pass before initial commit/push. No public biomedical data acquired, no clinical validity or real-data performance claimed.
 
 Initial Linux hosted run48191237365 passed all nine tests but failed byte verification of results.json. Added explicit 12-decimal artifact serialization for platform-level last-bit differences; full internal calculations and numerical tests retained, plus independent serialization tests. Regenerated artifacts and reran all tests before publishing the fix.
+
+## December 9 — Reject invalid training domains
+Centroid fitting now rejects bool/float/string/out-of-range class labels before extracting features, instead of silently allowing aliases or including unmodelled classes in normalization. Class count and nonnumeric/bool feature values also fail explicitly. Independent hand-centroid and holdout-independence fixtures retain valid model behavior. No generated cohort, parameters or feature definitions changed. Next: apply reviewed integrity contracts to dataset-specific adapters; no real-data training claim.
