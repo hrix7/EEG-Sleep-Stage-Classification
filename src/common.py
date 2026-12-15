@@ -68,9 +68,17 @@ def fit(rows,feature,k):
   centers.append([sum((v[j]-mean[j])/sd[j] for v in group)/len(group) for j in range(width)])
  return {'mean':mean,'sd':sd,'centers':centers,'fit_split':'train'}
 def predict(model,x):
- if len(x)!=len(model['mean']) or any(not math.isfinite(v) for v in x):raise ValueError('Finite matching feature vector required')
+ def finite_vector(v):
+  return isinstance(v,(list,tuple)) and bool(v) and all(type(t) in (int,float) and math.isfinite(t) for t in v)
+ if not isinstance(model,dict) or not finite_vector(model.get('mean')) or not finite_vector(model.get('sd')):raise ValueError('Finite model normalization required')
+ width=len(model['mean']);centers=model.get('centers')
+ if len(model['sd'])!=width or any(v<=0 for v in model['sd']) or not isinstance(centers,(list,tuple)) or len(centers)<2 or any(not finite_vector(c) or len(c)!=width for c in centers):raise ValueError('Positive scales and matching class centers required')
+ if not finite_vector(x) or len(x)!=width:raise ValueError('Finite matching numeric feature vector required')
  z=[(v-a)/b for v,a,b in zip(x,model['mean'],model['sd'])]
- return min(range(len(model['centers'])),key=lambda i:sum((a-b)**2 for a,b in zip(z,model['centers'][i])))
+ if not all(math.isfinite(v) for v in z):raise ValueError('Standardized features must be representable')
+ distances=[math.dist(z,c) for c in centers]
+ if not all(math.isfinite(v) for v in distances):raise ValueError('Class distances must be representable')
+ return min(range(len(centers)),key=lambda i:distances[i])
 def classify(rows,feature,k):
  model=fit(rows,feature,k);out={'model':model}
  for split in ('validation','test'):

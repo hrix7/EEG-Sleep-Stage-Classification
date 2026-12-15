@@ -23,3 +23,6 @@ Daily GitHub Actions use read-only permissions and pinned actions to test and ve
 See DEVELOPMENT_BACKLOG.md. Real-data adapters, CNN/Transformer training, uncertainty and clinically meaningful evaluation require a verified release and suitable resources. No clinical use or diagnostic validity.
 
 Artifact floating-point values are serialized to 12 decimal places to avoid irrelevant platform-libm last-bit differences in DFT/normalization output. Model fitting, predictions and independent numerical tests retain full floating-point calculations; no scientific threshold or test tolerance was relaxed. Verification still requires exact artifact bytes at this documented display precision.
+
+## December 14 — Prediction numerical integrity
+Reject malformed model normalization/centers and boolean, nonnumeric or nonfinite features before inference. Euclidean distance avoids squared-distance overflow choosing a false first-class tie; nonrepresentable standardized features/distances fail explicitly. Independent hand-centroid/tie, large-finite-distance, malformed-model and overflow fixtures added. Valid synthetic cohorts and evaluation remain unchanged; no real sleep-stage or clinical result. Next: review analogous inference helpers in ECG/histology/retinal starters, then verified release-specific adapters.

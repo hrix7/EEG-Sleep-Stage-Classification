@@ -34,3 +34,22 @@ class IntegrityTests(unittest.TestCase):
    with patch.object(pipeline,'ROOT',root),patch.object(pipeline,'outputs',return_value=files),patch('sys.argv',['pipeline.py','--verify']):
     with self.assertRaises(SystemExit):pipeline.main()
 if __name__=='__main__':unittest.main()
+
+class PredictionDomainTests(unittest.TestCase):
+ def model(self):return {'mean':[0.],'sd':[1.],'centers':[[0.],[2.]]}
+ def test_independent_nearest_centers_and_tie(self):
+  m={'mean':[10.,20.],'sd':[2.,4.],'centers':[[0.,0.],[3.,4.]]}
+  self.assertEqual(predict(m,[16.,36.]),1)
+  self.assertEqual(predict(m,[13.,28.]),0)
+ def test_large_finite_distances_do_not_become_squared_infinity_ties(self):
+  m={'mean':[0.],'sd':[1.],'centers':[[0.],[9e199]]}
+  self.assertEqual(predict(m,[1e200]),1)
+ def test_feature_domain(self):
+  for x in [None,[],[True],['1'],[float('nan')],[float('inf')],[1.,2.]]:
+   with self.assertRaises(ValueError):predict(self.model(),x)
+ def test_malformed_models(self):
+  for m in [None,{},dict(mean=[0.],sd=[0.],centers=[[0.],[1.]]),dict(mean=[0.],sd=[True],centers=[[0.],[1.]]),dict(mean=[0.],sd=[1.,2.],centers=[[0.],[1.]]),dict(mean=[0.],sd=[1.],centers=[]),dict(mean=[0.],sd=[1.],centers=[[0.]]),dict(mean=[0.],sd=[1.],centers=[[0.],[float('nan')]]),dict(mean=[0.],sd=[1.],centers=[[0.],[1.,2.]])]:
+   with self.assertRaises(ValueError):predict(m,[0.])
+ def test_unrepresentable_standardization_or_distance_fails(self):
+  for m,x in [(dict(mean=[-1e308],sd=[1.],centers=[[0.],[1.]]),[1e308]),(dict(mean=[0.],sd=[1e-308],centers=[[0.],[1.]]),[1e308]),(dict(mean=[0.],sd=[1.],centers=[[-1e308],[0.]]),[1e308])]:
+   with self.assertRaises(ValueError):predict(m,x)
